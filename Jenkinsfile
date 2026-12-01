@@ -13,7 +13,7 @@ pipeline {
         }
         stage('Build') {
             steps {
-                sh 'hostame && uptime'
+                sh 'hostname && uptime'
                 sh 'node -v && npm -v'
                 sh 'npm ci'
             }
