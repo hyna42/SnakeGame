@@ -1,0 +1,16 @@
+{
+  "name": "game-app",
+  "version": "1.0.0",
+  "description": "Jeu Snake - TP3 DevOps",
+  "main": "script.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@devops-master:devops-user/game-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
