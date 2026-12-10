@@ -1,6 +1,12 @@
 pipeline {
     agent any
 
+    environment {
+        NEXUS_URL = "devops-master:8083"
+        IMAGE     = "${NEXUS_URL}/game-app"
+        TAG = "${BUILD_NUMBER}"
+    }
+
     options {
         skipDefaultCheckout()   // on fait le checkout nous-mêmes, dans le stage Checkout
     }
@@ -25,8 +31,18 @@ pipeline {
                 sh 'docker images'
             }
         }
-        stage('Deploy') {
+        stage('Push') {
             steps {
+                echo '****** DOCKER PUSH ******'
+                //Bind stored credentials to env vars securely
+                 withCredentials([usernamePassword(
+                    credentialsId: 'nexus-credentials',
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS'
+                )])
+                {
+                  sh 'echo "$NEXUS_PASS"'  
+                }
                 echo 'Déploiement géré plus tard par Ansible et Kubernetes'
             }
         }
