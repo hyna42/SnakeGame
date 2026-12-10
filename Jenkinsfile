@@ -11,16 +11,18 @@ pipeline {
                 checkout scm    // reprend le dépôt, la branche et le credential configurés dans le job
             }
         }
-        stage('Build') {
-            steps {
-                sh 'hostname && uptime'
-                sh 'node -v && npm -v'
-                sh 'npm ci'
-            }
-        }
         stage('Test') {
             steps {
                 sh 'npm test'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'make -v'
+                echo '***** DOCKER BUILD *****'
+                sh 'make build'
+                sh 'docker images'
             }
         }
         stage('Deploy') {
