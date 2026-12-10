@@ -1,7 +1,10 @@
 .PHONY: up stop down logs ps build
 
+IMAGE ?= devops-master:8083/game-app
+TAG ?= v1.1.1
+
 build: 
-	docker build -t devops-master:8083/game-app:v1.1.1 .
+	docker build -t $(IMAGE):$(TAG) .
 
 up:
 	docker compose up --build -d
