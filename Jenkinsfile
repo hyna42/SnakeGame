@@ -20,7 +20,7 @@ pipeline {
         stage('Build') {
             steps {
                 sh 'make -v'
-                echo '***** DOCKER BUILD *****'
+                echo '****** DOCKER BUILD ******'
                 sh 'make build'
                 sh 'docker images'
             }
