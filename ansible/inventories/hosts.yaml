@@ -1,0 +1,8 @@
+all:
+  children:
+    servers:
+      hosts:
+        k8s_node1:
+          ansible_host: 192.168.1.20
+        db_server:
+          ansible_host: 192.168.1.30

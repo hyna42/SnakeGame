@@ -1,0 +1,61 @@
+---
+- name: Configuration initiale des VMs
+  hosts: servers
+  become: true
+  tasks:
+    - name: Mettre à jour les paquets
+      ansible.builtin.apt:
+        update_cache: yes
+        upgrade: dist
+        clean: yes
+
+    - name: Installer les paquets communs
+      ansible.builtin.apt:
+        name: 
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg-agent
+          - software-properties-common
+          - tree
+          - vim
+        state: present
+
+    - name: Désactiver le swap
+      ansible.builtin.command: swapoff -a
+      when: ansible_facts["swaptotal_mb"] > 0
+
+    - name: Retirer swap de fstab
+      ansible.builtin.mount:
+        name: "{{ item }}"
+        fstype: swap
+        state: absent
+      loop: [swap, none]
+    
+    - name: Ajouter les modules du noyau pour Kubernetes
+      community.general.modprobe:
+        name: '{{ item }}'
+        state: present
+      loop:
+        - overlay
+        - br_netfilter
+    - name: Persister les modules après reboot
+      ansible.builtin.lineinfile:
+        path: /etc/modules-load.d/kubernetes.conf
+        line: '{{ item }}'
+        state: present
+        create: yes
+      loop:
+        - overlay
+        - br_netfilter
+
+    - name: Ajouter les paramètres sysctl pour Kubernetes
+      ansible.builtin.sysctl:
+        name: '{{ item.name }}'
+        value: '{{ item.value }}'
+        state: present
+        reload: yes
+      loop:
+        - { name: 'net.bridge.bridge-nf-call-iptables', value: '1' }
+        - { name: 'net.bridge.bridge-nf-call-ip6tables', value: '1' }
+        - { name: 'net.ipv4.ip_forward', value: '1' }
