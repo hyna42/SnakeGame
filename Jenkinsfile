@@ -5,9 +5,6 @@ pipeline {
         NEXUS_URL = "devops-master:8083"
         IMAGE     = "${NEXUS_URL}/game-app"
         TAG = "${BUILD_NUMBER}"
-
-        URL="${NEXUS_URL}"
-        USERNAME='NEXUS_USER'
     }
 
     options {
