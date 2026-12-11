@@ -5,6 +5,9 @@ pipeline {
         NEXUS_URL = "devops-master:8083"
         IMAGE     = "${NEXUS_URL}/game-app"
         TAG = "${BUILD_NUMBER}"
+
+        URL="${NEXUS_URL}"
+        USERNAME='NEXUS_USER'
     }
 
     options {
@@ -41,7 +44,9 @@ pipeline {
                     passwordVariable: 'NEXUS_PASS'
                 )])
                 {
-                  sh 'echo "$NEXUS_PASS"'  
+                  sh 'echo "$NEXUS_PASS" | docker login "$NEXUS_URL" -u "$NEXUS_USER" --password-stdin'
+                  //sh 'make push'
+                  //sh 'make logout'
                 }
                 echo 'Déploiement géré plus tard par Ansible et Kubernetes'
             }
