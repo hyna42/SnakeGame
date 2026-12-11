@@ -21,6 +21,9 @@ login:
 push:
 	docker push $(IMAGE):$(VERSION)
 
+rmi:
+	docker rmi $(IMAGE):$(VERSION)
+
 logout:	
 	docker logout $(URL)
 

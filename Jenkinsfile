@@ -33,19 +33,23 @@ pipeline {
         }
         stage('Push') {
             steps {
-                echo '****** LOGIN DOCKER & PUSH IMAGE TO NEXUS REGISTRY ******'
+                echo '****** DOCKER LOGIN & PUSH IMAGE TO NEXUS REGISTRY ******'
                 //Bind stored credentials to env vars securely
                  withCredentials([usernamePassword(
                     credentialsId: 'nexus-credentials',
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS'
-                )])
-                {
+                )]){
                   sh 'echo "$NEXUS_PASS" | docker login "$NEXUS_URL" -u "$NEXUS_USER" --password-stdin'
                   sh 'make push'
-                  sh 'make logout'
                 }
-                echo 'Déploiement géré plus tard par Ansible et Kubernetes'
+            }
+            post {
+                echo '****** DOCKER LOGOUT & CLEAN ******'
+              always {
+                sh 'make logout'
+                sh 'make rmi || true'
+              }
             }
         }
     }
