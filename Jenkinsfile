@@ -45,8 +45,8 @@ pipeline {
                 }
             }
             post {
+              always { 
                 echo '****** DOCKER LOGOUT & CLEAN ******'
-              always {
                 sh 'make logout'
                 sh 'make rmi || true'
               }
