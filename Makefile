@@ -3,19 +3,23 @@
 # VARIABLES
 URL ?= devops-master:8083
 IMAGE ?= $(URL)/game-app
-TAG ?= v1.1.1
 USERNAME ?= admin
+TAG ?= 1
 
+MAJOR ?= 1
+MINOR ?= 1
+
+VERSION = ${MAJOR}.${MINOR}.${TAG}
 
 #--DOOCKER--#
 build: 
-	docker build -t $(IMAGE):$(TAG) .
+	docker build -t $(IMAGE):$(VERSION) .
 
 login:
 	docker login $(URL) -u $(USERNAME)  --password-stdin
 
 push:
-	docker push $(IMAGE):$(TAG)
+	docker push $(IMAGE):$(VERSION)
 
 logout:	
 	docker logout $(URL)
