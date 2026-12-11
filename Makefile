@@ -1,10 +1,26 @@
-.PHONY: up stop down logs ps build
+.PHONY: up stop down logs ps build login
 
-IMAGE ?= devops-master:8083/game-app
+# VARIABLES
+URL ?= devops-master:8083
+IMAGE ?= $(URL)/game-app
 TAG ?= v1.1.1
+USERNAME ?= admin
 
+
+#--DOOCKER--#
 build: 
 	docker build -t $(IMAGE):$(TAG) .
+
+login:
+	docker login $(URL) -u $(USERNAME)  --password-stdin
+
+push:
+	docker push $(IMAGE):$(TAG)
+
+logout:	
+	docker logout $(URL)
+
+#--DOCKER COMPOSE--#
 
 up:
 	docker compose up --build -d
