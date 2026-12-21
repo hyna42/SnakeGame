@@ -49,6 +49,7 @@ pipeline {
                 echo '****** DOCKER LOGOUT & CLEAN ******'
                 sh 'make logout'
                 sh 'make rmi || true'
+                sh 'docker images'
               }
             }
         }

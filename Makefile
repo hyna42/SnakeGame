@@ -9,7 +9,7 @@ TAG ?= 1
 MAJOR ?= 1
 MINOR ?= 1
 
-VERSION = ${MAJOR}.${MINOR}.${TAG}
+VERSION = v${MAJOR}.${MINOR}.${TAG}
 
 #--DOOCKER--#
 build: 

@@ -1,5 +1,5 @@
 services:
   game-app:
-    image: devops-master:8083/game-app:v1.0.0
+    image: devops-master:8083/game-app:v1.1.1
     ports:
       - "8085:80"
