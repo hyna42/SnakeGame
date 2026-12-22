@@ -55,7 +55,12 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo '****** DEPLOY LAST VERSION WITH K8S ******'
-                sh 'make deploy'
+                withCredentials([file(
+                  credentialsId: 'kubeconfig',
+                  variable: 'KUBECONFIG'
+                )]){
+                 sh 'make deploy'
+                }
             }
 
             post {
