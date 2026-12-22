@@ -20,6 +20,7 @@ pipeline {
         stage('Test') {
             steps {
                 echo '****** LANCER LES TESTS ******'
+                sh 'pwd && ls -la'
                 sh 'npm test'
             }
         }
