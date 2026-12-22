@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: game-app-v1
+  name: game-app-v1
+  namespace: game-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: game-app-v1
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: game-app-v1
+    spec: 
+      imagePullSecrets:
+        - name: nexus-cred
+      containers:
+      - image: devops-master:8083/game-app:v1.1.20
+        imagePullPolicy: Always
+        name: game-app
+        ports:
+          - containerPort: 80
+            name: http
+          
+        resources: {}
+status: {}
