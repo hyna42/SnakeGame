@@ -19,13 +19,13 @@ pipeline {
         }
         stage('Test') {
             steps {
+                echo '****** LANCER LES TESTS ******'
                 sh 'npm test'
             }
         }
 
         stage('Build') {
             steps {
-                sh 'make -v'
                 echo '****** DOCKER BUILD ******'
                 sh 'make build'
                 sh 'docker images'
@@ -53,5 +53,14 @@ pipeline {
               }
             }
         }
+
+        stage('Deploy') {
+            steps {
+                echo '****** DEPLOY LAST VERSION WITH K8S ******'
+                sh 'make deploy'
+            }
+        }
+
+
     }
 }

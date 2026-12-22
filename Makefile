@@ -1,15 +1,19 @@
-.PHONY: up stop down logs ps build login
+.PHONY: up stop down logs ps build login deploy
 
 # VARIABLES
 URL ?= devops-master:8083
 IMAGE ?= $(URL)/game-app
 USERNAME ?= admin
-TAG ?= 1
+TAG ?= 20
 
 MAJOR ?= 1
 MINOR ?= 1
 
 VERSION = v${MAJOR}.${MINOR}.${TAG}
+
+TYPE_NAME=deploy/game-app-v1
+CONTAINER_NAME=game-app
+NAMESPACE=game-app
 
 #--DOOCKER--#
 build: 
@@ -26,6 +30,11 @@ rmi:
 
 logout:	
 	docker logout $(URL)
+
+#-- MAKEFILE --#
+deploy:
+	kubectl set image $(TYPE_NAME) $(CONTAINER_NAME)=$(IMAGE):$(VERSION) -n $(NAMESPACE)
+	
 
 #--DOCKER COMPOSE--#
 
