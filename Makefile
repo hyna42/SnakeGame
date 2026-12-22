@@ -15,9 +15,13 @@ TYPE_NAME=deploy/game-app-v1
 CONTAINER_NAME=game-app
 NAMESPACE=game-app
 
+# Dossier du composant = contexte du build Docker (Dockerfile + fichiers copiés)
+FRONT_DIR ?= frontend
+
+
 #--DOOCKER--#
 build: 
-	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) .
+	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) $(FRONT_DIR)
 
 login:
 	docker login $(URL) -u $(USERNAME)  --password-stdin
@@ -39,7 +43,7 @@ deploy:
 #--DOCKER COMPOSE--#
 
 up:
-	docker compose up --build -d
+	VERSION=$(VERSION) docker compose up --build -d
 
 stop:
 	docker compose stop

@@ -1,5 +1,10 @@
+name: game-app
 services:
   game-app:
-    image: devops-master:8083/game-app:v1.1.1
+    build:
+      context: ./frontend
+      args:
+        VERSION: ${VERSION:-dev}
+    image: devops-master:8083/game-app:${VERSION:-dev}
     ports:
       - "8085:80"

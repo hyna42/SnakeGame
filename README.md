@@ -1,68 +1,68 @@
-# Snake Game
+# TP03 — Snake Game : CI/CD Jenkins et déploiement Kubernetes
 
-**English** | [Português (Brasil)](README.pt-BR.md)
+Application web statique (Snake Game, HTML/CSS/JS) conteneurisée avec Docker, publiée sur un registre Nexus par un pipeline Jenkins, puis déployée sur Kubernetes. Automatisation Ansible dans `ansible/`.
 
-<p align="center">
-	<a href="LICENSE.md">
-		<img alt="License" src="https://img.shields.io/badge/License-ISC-5271FF?style=for-the-badge">
-	</a>
-	<img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black">
-	<img alt="HTML5" src="https://img.shields.io/badge/HTML5-Canvas-E34F26?style=for-the-badge&logo=html5&logoColor=white">
-	<img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white">
-	<a href="https://alphka.github.io/SnakeGame/">
-		<img alt="GitHub Pages" src="https://img.shields.io/badge/Deployed%20on-GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white">
-	</a>
-</p>
-
-Classic snake game rendered on an HTML canvas, written in plain HTML, CSS and JavaScript, with a sound effect when the snake eats. The game interface is in Brazilian Portuguese.
-
-**Live demo:** <https://alphka.github.io/SnakeGame/>
-
-## Features
-
-- Square board drawn on a `<canvas>`, sized from the browser window (cells of 30 px).
-- The snake moves one cell every 100 ms and grows by one segment each time it eats.
-- Food appears at a random free cell with a random color.
-- The snake wraps around to the opposite edge when it reaches a wall.
-- The game ends when the snake runs into its own body.
-- Current score, final score and highest score (the highest score is stored in the browser's `localStorage`).
-- Sound effect (`assets/audio.mp3`) played whenever the snake eats.
-- "Game over" menu with a button to play again.
-
-## Controls
-
-| Key | Action |
-| --- | --- |
-| Arrow Up / Down / Left / Right | Change direction (also starts the game) |
-
-## Tech stack
-
-- HTML5, CSS3 and vanilla JavaScript (ES2022 classes).
-- Canvas 2D API and the `Audio` and `localStorage` browser APIs.
-- `script.js` is annotated with JSDoc and `// @ts-check`.
-
-## Running locally
-
-Clone the repository and open `index.html` in a browser:
-
-```bash
-git clone https://github.com/Alphka/SnakeGame.git
-cd SnakeGame
-```
-
-You can also serve the folder with any static file server.
-
-## Project structure
+## Architecture
 
 ```text
 .
-├── index.html     # Page markup, score and game over menu
-├── script.js      # Game logic (Snake, Food and Game classes)
-├── style.css      # Styles
-└── assets/
-    └── audio.mp3  # Sound played when the snake eats
+├── frontend/      # Application, Dockerfile, tests (npm)
+├── compose.yaml   # Exécution locale (Docker Compose)
+├── Makefile       # Build, push et déploiement
+├── Jenkinsfile    # Pipeline CI/CD
+├── ansible/       # ansible.cfg, inventories/, playbooks/, roles/
+└── k8s/           # Namespace, Deployment, Service
 ```
 
-## License
+Flux : Jenkins → image Docker → registre Nexus → mise à jour du Deployment sur le cluster.
 
-[ISC](LICENSE.md) © 2024 Kayo Souza
+## Prérequis
+
+- Docker, Docker Compose, make
+- Node.js / npm (tests)
+- kubectl et un kubeconfig valide
+- Registre Nexus accessible sur `devops-master:8083`
+- Jenkins avec les credentials `nexus-credentials` (login/mot de passe) et `kubeconfig` (fichier)
+
+## Exécution locale
+
+```bash
+make up
+```
+
+Accès : <http://localhost:8085>. Autres cibles : `make logs`, `make ps`, `make stop`, `make down`.
+
+## Kubernetes
+
+Premier déploiement (namespace `game-app`) :
+
+```bash
+kubectl apply -f k8s/
+```
+
+Les mises à jour suivantes passent par `make deploy`, qui change l'image du Deployment `game-app-v1`.
+
+## Makefile
+
+| Cible | Action |
+| --- | --- |
+| `build` | Construit l'image `devops-master:8083/game-app:<version>` |
+| `login` / `logout` | Connexion / déconnexion au registre |
+| `push` | Pousse l'image vers Nexus |
+| `rmi` | Supprime l'image locale |
+| `deploy` | `kubectl set image` sur `deploy/game-app-v1` (namespace `game-app`) |
+| `up` `stop` `down` `logs` `ps` | Docker Compose |
+
+Version de l'image : `v<MAJOR>.<MINOR>.<TAG>` (par défaut `v1.1.20`). Dans Jenkins, `TAG` vaut le numéro de build. Les variables se surchargent : `make build TAG=21`.
+
+## Pipeline Jenkins
+
+1. **Checkout** : `checkout scm`
+2. **Test** : `npm test`
+3. **Build** : `make build`
+4. **Push** : login Nexus (`nexus-credentials`), `make push`, puis `make logout`
+5. **Deploy** : `make deploy` (credential `kubeconfig`), puis `make rmi` en cas de succès
+
+## Crédits et licence
+
+Application d'origine : [SnakeGame](https://github.com/Alphka/SnakeGame), Kayo Souza, licence ISC (voir `LICENSE.md`).
