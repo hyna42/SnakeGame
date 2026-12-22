@@ -46,10 +46,8 @@ pipeline {
             }
             post {
               always { 
-                echo '****** DOCKER LOGOUT & CLEAN ******'
+                echo '****** DOCKER LOGOUT ******'
                 sh 'make logout'
-                sh 'make rmi || true'
-                sh 'docker images'
               }
             }
         }
@@ -58,6 +56,15 @@ pipeline {
             steps {
                 echo '****** DEPLOY LAST VERSION WITH K8S ******'
                 sh 'make deploy'
+            }
+
+            post {
+                success {    
+                  sh 'docker images'
+                  echo '****** DELETE IMAGES WHEN DEPLOY SUCCESS ******'
+                  sh 'make rmi || true '
+                  sh 'docker images'
+                }
             }
         }
 
