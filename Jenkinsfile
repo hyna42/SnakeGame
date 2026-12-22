@@ -21,7 +21,7 @@ pipeline {
             steps {
                 echo '****** LANCER LES TESTS ******'
                 sh 'pwd && ls -la'
-                sh 'npm test'
+                sh 'cd ./frontend && npm test'
             }
         }
 
