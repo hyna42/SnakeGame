@@ -17,7 +17,7 @@ NAMESPACE=game-app
 
 #--DOOCKER--#
 build: 
-	docker build -t $(IMAGE):$(VERSION) .
+	docker build --build-arg VERSION=$(VERSION) -t $(IMAGE):$(VERSION) .
 
 login:
 	docker login $(URL) -u $(USERNAME)  --password-stdin

@@ -1,128 +1,208 @@
+/* Charte VDE : tout se règle ici */
+:root{
+	--accent: #A02875;          /* couleur principale : la changer suffit à repérer une nouvelle version */
+	--accent-2: #C14B97;        /* bordures */
+	--soft: #FBF1F7;            /* fond doux */
+	--ink: #1f1f24;             /* texte */
+	--muted: #215868;           /* texte secondaire */
+	--screen: #131313;          /* écran du jeu */
+	--radius: 16px;
+	font-size: 16px;
+	color-scheme: light;
+}
+
+@media(max-width: 420px){ :root{ font-size: 14px; } }
+
 *{
-	outline: none;
-	border: none;
 	margin: 0;
 	padding: 0;
 	box-sizing: border-box;
 	-webkit-tap-highlight-color: transparent;
 }
 
-:root{
-	font-size: 16px;
-	color-scheme: dark;
-}
-
-@media(max-width: 420px) {
-	:root{
-		font-size: 14px;
-	}
-}
-
-@media(max-width: 300px) {
-	:root{
-		font-size: 12px;
-	}
-}
-
-@media(max-width: 250px) {
-	:root{
-		font-size: 10px;
-	}
-}
-
 body{
-	min-height: 100vh;
-	background-color: #242424;
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, Cantarell, Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif;
-	color: white;
-}
-
-main canvas{
-	background-color: #131313;
-}
-
-main canvas.blur{
-	filter: blur(4px);
-}
-
-main{
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
 	display: flex;
-	align-items: center;
 	flex-direction: column;
-	justify-content: space-between;
-	gap: .625em;
+	background: var(--soft);
+	color: var(--ink);
+	font-family: Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
 }
 
-main > header{
+h1, h2{ font-family: Cambria, Caladea, Georgia, serif; }
+
+/* Barre du haut */
+.topbar{
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
+	padding: .5rem 1.5rem;
+	background: #fff;
+	border-bottom: 3px solid var(--accent);
+}
+
+.brand{
+	font-size: 1.3rem;
+	color: var(--accent);
+}
+
+.brand span{
+	color: var(--muted);
+	font-weight: 400;
+	margin-left: .3rem;
+}
+
+.version{
+	font-family: Consolas, "Liberation Mono", monospace;
+	font-size: .9rem;
+	font-weight: 700;
+	padding: .3rem .8rem;
+	border-radius: 999px;
+	background: var(--accent);
+	color: #fff;
+}
+
+/* Zone principale */
+main{
+	flex: 1;
+	min-height: 0;
+	display: flex;
 	justify-content: center;
-	flex-direction: row;
-	width: 100%;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 1rem;
 }
 
-main > header p{
+/* La carte du jeu */
+.board{
+	background: #fff;
+	border: 2px solid var(--accent-2);
+	border-radius: var(--radius);
+	overflow: hidden;
+	box-shadow: 0 10px 30px rgba(160, 40, 117, .15);
+}
+
+.board-head{
+	display: flex;
+	justify-content: center;
+	padding: .4rem 1rem;
+	background: var(--accent);
+	color: #fff;
+}
+
+.board-head p{
+	font-size: 1.1rem;
+	font-weight: 700;
+	letter-spacing: .03em;
+}
+
+.board-frame{
+	position: relative;
+	margin: .75rem;
+	padding: .4rem;
+	background: var(--screen);
+	border-radius: 10px;
+}
+
+/* L'écran s'adapte à la hauteur de la fenêtre : pas de scroll */
+canvas{
+	display: block;
+	height: min(calc(100dvh - 215px), 600px);
+	width: auto;
+	aspect-ratio: 1 / 1;
+	max-width: calc(100vw - 4rem);
+	object-fit: contain;
+}
+
+canvas.blur{ filter: blur(4px); }
+
+.hint{
+	padding: 0 1rem .6rem;
 	text-align: center;
-	padding: .5em 0;
-	font-size: 1.5em;
+	font-style: italic;
+	color: var(--muted);
+	font-size: .85rem;
 }
 
+/* Écran de fin de partie (géré par script.js) */
 #menu{
-	background-color: rgba(0, 0, 0, 60%);
 	position: absolute;
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
-	display: flex;
-	align-items: center;
-	flex-direction: column;
-	border-radius: .5em;
-	padding: 2.5em 2em;
-	min-width: 135px;
 	z-index: 1;
-	gap: 2em;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.25rem;
+	min-width: 240px;
+	padding: 2rem;
+	background: #fff;
+	border: 2px solid var(--accent-2);
+	border-radius: var(--radius);
 }
 
-#menu[hidden]{
-	display: none;
-}
+#menu[hidden]{ display: none; }
 
 #menu h2{
-	font-size: 2.5em;
-	font-weight: 600;
-	line-height: 1.1;
-	text-align: center;
-}
-
-@media(max-width: 300px) {
-	#menu h2{
-		font-size: 2em;
-	}
+	font-size: 2.2rem;
+	color: var(--accent);
 }
 
 #menu .scores{
 	display: flex;
 	flex-direction: column;
+	gap: .25rem;
 	text-align: center;
-	gap: .25em;
+	color: var(--muted);
 }
+
+#menu .score{ font-weight: 700; color: var(--accent); }
 
 #menu button{
-	background-color: white;
-	color: black;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	padding: .5em .625em;
-	border-radius: .5em;
-	font-size: 1em;
-	font-weight: 500;
-	text-align: center;
-	user-select: none;
+	gap: .4rem;
+	padding: .6rem 1.3rem;
+	border: none;
+	border-radius: 999px;
+	background: var(--accent);
+	color: #fff;
+	font-size: 1rem;
+	font-weight: 700;
 	cursor: pointer;
-	gap: .375em;
 }
 
-#menu button svg{
-	flex-shrink: 0;
+#menu button:hover{ filter: brightness(1.12); }
+
+/* Panneau réutilisable (classement à venir) */
+.panel{
+	min-width: 260px;
+	background: #fff;
+	border: 2px solid var(--accent-2);
+	border-radius: var(--radius);
+	padding: 1.25rem;
+}
+
+.panel h2{
+	color: var(--accent);
+	font-size: 1.2rem;
+	margin-bottom: .75rem;
+}
+
+.panel[hidden]{ display: none; }
+
+/* Pied de page */
+.footer{
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: .5rem;
+	padding: .4rem 1.5rem;
+	background: #fff;
+	border-top: 1px solid #E7C3DA;
+	color: var(--muted);
+	font-size: .8rem;
 }
