@@ -1,0 +1,6 @@
+---
+- hosts: db_servers
+  become: true
+  roles:
+    - mysql_install
+

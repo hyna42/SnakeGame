@@ -1,0 +1,14 @@
+# roles/mysql_install/defaults/main.yml
+
+# Default settings for MySQL installation
+---
+mysql_version: "8.0"
+
+mysql_service_name: "mysql"
+mysql_socket: "/run/mysqld/mysqld.sock"
+mysql_port: 3306
+
+mysql_app_user: "app_user"
+mysql_allowed_hosts: "localhost"
+mysql_bind_address: "127.0.0.1"
+mysql_db: "app_db"

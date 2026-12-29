@@ -1,0 +1,78 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/mysql_install
+
+- name: Ensure mysql user password is defined
+  ansible.builtin.assert:
+    that:
+      - mysql_app_password is defined
+      - mysql_app_password | length >= 10
+    msg: "'mysql_app_password' must be defined with least 10 characters"
+
+- name: Install prerequisite packages, MySQL client and server 
+  ansible.builtin.apt:
+    name:
+      - "python3-pymysql"
+      - "mysql-server"
+      - "mysql-client"
+    state: present
+    update_cache: true
+
+- name: Ensure MySQL is started and enabled
+  ansible.builtin.service:
+    name: "{{ mysql_service_name }}"
+    state: started
+    enabled: true
+
+- name: Listen MySQL on the LAN IP (bindadresse)
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^bind-address\s*='
+    line: "bind-address = {{ mysql_bind_address }}"
+  notify: Restart mysql
+
+- name: Disable DNS lookups and Identify client with IP
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^skip[-_]name[-_]resolve'
+    line: "skip-name-resolve = ON"
+    insertafter: '^bind-address\s*='
+  notify: Restart mysql
+  
+- name: Create database "{{ mysql_db }}"
+  ansible.mysql.mysql_db:
+    name:
+      - "{{ mysql_db }}"
+    state: present
+    login_unix_socket: "{{ mysql_socket }}"
+
+- name: Create app user {{ mysql_app_user }}@{{ mysql_allowed_hosts }} with privileges on {{ mysql_db }}
+  ansible.mysql.mysql_user:
+    name: "{{ mysql_app_user }}"
+    plugin: caching_sha2_password
+    plugin_auth_string: "{{ mysql_app_password }}"
+    salt: "{{ mysql_app_salt }}"
+    host: "{{ mysql_allowed_hosts }}"
+    priv: 
+      "{{ mysql_db }}.*:SELECT,INSERT,UPDATE,DELETE,CREATE"
+    state: present
+    login_unix_socket: "{{ mysql_socket }}"
+
+- name: Active UFW and reject all incomming traffic
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming
+
+- name: Allow OpenSSH
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+
+- name: Allow 3306/mysql from LAN 192.168.1.%/24
+  community.general.ufw:
+    rule: allow
+    proto: tcp
+    port: 3306
+    src: 192.168.1.0/24
+    comment: "mysql: game_app_db"
